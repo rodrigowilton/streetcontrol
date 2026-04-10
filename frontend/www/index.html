@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>StreetControl — Sistema de Cobrança</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --surface: #111318;
+  --surface2: #181b22;
+  --border: #1e2230;
+  --accent: #f59e0b;
+  --accent2: #ef4444;
+  --accent3: #10b981;
+  --text: #e2e8f0;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Barlow Condensed',sans-serif;font-weight:700;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── LOGIN ── */
+#loginScreen{align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0c10 0%,#111827 100%);}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:48px 40px;width:100%;max-width:420px;box-shadow:var(--shadow);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .icon{width:72px;height:72px;background:var(--accent);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.login-logo .icon i{font-size:32px;color:#000;}
+.login-logo h1{font-size:2.2rem;letter-spacing:2px;color:var(--text);}
+.login-logo span{color:var(--text2);font-size:0.9rem;}
+.form-group{margin-bottom:20px;}
+.form-group label{display:block;font-size:0.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text);font-size:1rem;font-family:'Barlow',sans-serif;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;font-family:'Barlow',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:#d97706;transform:translateY(-1px);}
+.btn-danger{background:var(--accent2);color:#fff;}
+.btn-danger:hover{background:#dc2626;}
+.btn-success{background:var(--accent3);color:#000;}
+.btn-success:hover{background:#059669;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-full{width:100%;justify-content:center;}
+.btn-sm{padding:8px 14px;font-size:0.85rem;}
+.btn-xs{padding:5px 10px;font-size:0.78rem;}
+
+/* ── APP LAYOUT ── */
+#appScreen{flex-direction:row;}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:100;transition:transform .3s;}
+.sidebar-header{padding:24px 20px;border-bottom:1px solid var(--border);}
+.sidebar-logo{display:flex;align-items:center;gap:10px;}
+.sidebar-logo .dot{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.sidebar-logo .dot i{font-size:16px;color:#000;}
+.sidebar-logo span{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:1px;}
+.user-badge{margin-top:12px;padding:8px 12px;background:var(--bg);border-radius:8px;display:flex;align-items:center;gap:8px;}
+.user-badge .avatar{width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;color:#000;flex-shrink:0;}
+.user-badge .info{min-width:0;}
+.user-badge .info .name{font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-badge .info .role{font-size:0.7rem;color:var(--text2);}
+nav{flex:1;padding:12px 0;overflow-y:auto;}
+.nav-section{padding:4px 16px;margin-bottom:4px;}
+.nav-section-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);padding:0 4px;margin-bottom:4px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--text2);font-size:0.9rem;font-weight:500;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(245,158,11,.12);color:var(--accent);}
+.nav-item i{width:18px;text-align:center;font-size:0.95rem;}
+.nav-item .badge{margin-left:auto;background:var(--accent2);color:#fff;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border);}
+.main-content{margin-left:240px;flex:1;padding:28px;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.topbar h2{font-size:2rem;letter-spacing:1px;}
+.topbar .actions{display:flex;gap:8px;}
+
+/* ── CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.stat-card .label{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:8px;}
+.stat-card .value{font-family:'Barlow Condensed',sans-serif;font-size:2.4rem;font-weight:800;line-height:1;}
+.stat-card .sub{font-size:0.8rem;color:var(--text2);margin-top:4px;}
+.stat-card.accent .value{color:var(--accent);}
+.stat-card.green .value{color:var(--accent3);}
+.stat-card.red .value{color:var(--accent2);}
+
+/* ── TABLES ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-header h3{font-size:1.1rem;}
+.card-body{padding:20px;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{padding:10px 14px;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);border-bottom:1px solid var(--border);}
+td{padding:12px 14px;font-size:0.9rem;border-bottom:1px solid rgba(255,255,255,.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:700;}
+.badge-green{background:rgba(16,185,129,.15);color:#34d399;}
+.badge-red{background:rgba(239,68,68,.15);color:#f87171;}
+.badge-yellow{background:rgba(245,158,11,.15);color:#fbbf24;}
+.badge-blue{background:rgba(59,130,246,.15);color:#60a5fa;}
+
+/* ── QUADRA SELECTOR ── */
+.quadra-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.quadra-tab{padding:8px 20px;border-radius:8px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:1px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);transition:all .2s;}
+.quadra-tab.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+/* ── PAYMENT FORM ── */
+.payment-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:600px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.receipt-preview{margin-top:8px;}
+.receipt-preview img{max-width:100%;border-radius:8px;border:1px solid var(--border);}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-header h3{font-size:1.4rem;}
+.close-btn{background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer;}
+.close-btn:hover{color:var(--text);}
+
+/* ── RECEIPT ── */
+.receipt{background:#fff;color:#000;border-radius:12px;padding:28px;max-width:460px;margin:0 auto;}
+.receipt-header{text-align:center;border-bottom:2px solid #000;padding-bottom:16px;margin-bottom:16px;}
+.receipt-header h2{font-size:1.6rem;text-transform:uppercase;}
+.receipt-header .sub{font-size:0.8rem;color:#555;}
+.receipt-row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.9rem;border-bottom:1px dotted #ddd;}
+.receipt-row.total{font-weight:700;font-size:1.1rem;border-top:2px solid #000;border-bottom:none;margin-top:8px;padding-top:12px;}
+.receipt-footer{text-align:center;margin-top:16px;font-size:0.75rem;color:#888;border-top:1px solid #ddd;padding-top:12px;}
+.receipt-sig{margin-top:24px;border-top:1px solid #000;text-align:center;padding-top:8px;font-size:0.8rem;}
+
+/* ── WEEKLY REPORT ── */
+.weekly-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px;}
+.week-col{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.week-col-header{background:var(--accent);color:#000;padding:10px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.1rem;}
+.week-col-body{padding:12px;}
+.week-stat{text-align:center;margin-bottom:8px;}
+.week-stat .num{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:800;}
+.week-stat .lbl{font-size:0.7rem;color:var(--text2);}
+.quadra-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:0.82rem;}
+.quadra-row:last-child{border-bottom:none;}
+
+/* ── NOTIFICATIONS ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:10px;z-index:999;box-shadow:var(--shadow);transform:translateY(100px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:4px solid var(--accent3);}
+.toast.error{border-left:4px solid var(--accent2);}
+.toast.info{border-left:4px solid var(--accent);}
+
+/* ── LOADING ── */
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text2);}
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-right:10px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── WHATSAPP BTN ── */
+.wpp-btn{background:#25D366;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;font-family:'Barlow',sans-serif;transition:all .2s;}
+.wpp-btn:hover{background:#128C7E;}
+.wpp-btn.sent{background:#374151;cursor:default;}
+
+/* ── EXPIRED OVERLAY ── */
+.expired-screen{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;align-items:center;justify-content:center;display:none;}
+.expired-card{background:var(--surface);border:2px solid var(--accent2);border-radius:20px;padding:48px;text-align:center;max-width:440px;}
+.expired-card i{font-size:4rem;color:var(--accent2);margin-bottom:16px;}
+.expired-card h2{font-size:2rem;margin-bottom:8px;}
+.expired-card p{color:var(--text2);margin-bottom:24px;}
+
+/* ── MOBILE ── */
+.hamburger{display:none;background:none;border:none;color:var(--text);font-size:1.4rem;cursor:pointer;padding:4px;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .weekly-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+}
+@media(max-width:700px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.open{display:block;}
+  .main-content{margin-left:0;padding:16px;}
+  .hamburger{display:block;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .topbar h2{font-size:1.5rem;}
+  .login-card{padding:32px 24px;}
+}
+@media(max-width:400px){
+  .stats-grid{grid-template-columns:1fr;}
+}
+
+/* ── FILTER ROW ── */
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.filter-row select,.filter-row input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Barlow',sans-serif;font-size:0.9rem;}
+.filter-row select:focus,.filter-row input:focus{outline:none;border-color:var(--accent);}
+
+/* ── TOGGLE ── */
+.toggle{position:relative;display:inline-block;width:42px;height:24px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:24px;transition:.3s;}
+.toggle-slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--accent3);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px);}
+
+/* Print */
+@media print {
+  .sidebar,.topbar,.btn,nav,.hamburger{display:none!important;}
+  .main-content{margin:0;padding:0;}
+  .receipt{box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon"><i class="fas fa-road"></i></div>
+      <h1>STREET<span style="color:var(--accent)">CONTROL</span></h1>
+      <span>Sistema de Cobrança de Boxes</span>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()" id="loginBtn">
+      <i class="fas fa-sign-in-alt"></i> Entrar
+    </button>
+    <p id="loginError" style="color:var(--accent2);text-align:center;margin-top:12px;font-size:0.85rem;display:none;"></p>
+  </div>
+</div>
+
+<!-- ═══ EXPIRED SCREEN ═══ -->
+<div class="expired-screen" id="expiredScreen">
+  <div class="expired-card">
+    <i class="fas fa-lock"></i>
+    <h2>ACESSO BLOQUEADO</h2>
+    <p>Sua licença expirou ou foi bloqueada. Entre em contato com o administrador para renovar o acesso.</p>
+    <button class="btn btn-ghost" onclick="doLogout()"><i class="fas fa-arrow-left"></i> Voltar ao Login</button>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ═══ -->
+<div id="appScreen" class="screen">
+  <!-- Sidebar Overlay Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="dot"><i class="fas fa-road"></i></div>
+        <span>STREETCONTROL</span>
+      </div>
+      <div class="user-badge" id="userBadge">
+        <div class="avatar" id="userAvatar">A</div>
+        <div class="info">
+          <div class="name" id="userName">Carregando...</div>
+          <div class="role" id="userRole">-</div>
+        </div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-section">
+        <div class="nav-section-label">Principal</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <i class="fas fa-th-large"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('payments')">
+          <i class="fas fa-money-bill-wave"></i> Registrar Pagamento
+        </div>
+        <div class="nav-item" onclick="showPage('history')">
+          <i class="fas fa-history"></i> Histórico
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Relatórios</div>
+        <div class="nav-item" onclick="showPage('report-weekly')">
+          <i class="fas fa-calendar-week"></i> Semanal
+        </div>
+        <div class="nav-item" onclick="showPage('report-quadra')">
+          <i class="fas fa-th"></i> Por Quadra
+        </div>
+      </div>
+      <div class="nav-section admin-only" style="display:none">
+        <div class="nav-section-label">Administração</div>
+        <div class="nav-item" onclick="showPage('admin-users')">
+          <i class="fas fa-users-cog"></i> Usuários
+        </div>
+        <div class="nav-item" onclick="showPage('admin-boxes')">
+          <i class="fas fa-warehouse"></i> Boxes
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-full btn-sm" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Topbar mobile -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="topbar">
+        <h2><i class="fas fa-th-large" style="color:var(--accent);margin-right:10px"></i>Dashboard</h2>
+        <div class="actions">
+          <span id="dashMonth" style="color:var(--text2);font-size:0.85rem"></span>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="loading"><div class="spinner"></div>Carregando...</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-calendar-week" style="color:var(--accent)"></i> Semanas do Mês</h3></div>
+          <div class="card-body" id="weekChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-map" style="color:var(--accent)"></i> Por Quadra</h3></div>
+          <div class="card-body" id="quadraChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGAMENTOS ── -->
+    <div id="page-payments" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-money-bill-wave" style="color:var(--accent);margin-right:10px"></i>Registrar Pagamento</h2>
+      </div>
+      <div class="payment-form">
+        <div class="form-group">
+          <label>Quadra</label>
+          <select id="payQuadra" onchange="loadBoxesForPayment()">
+            <option value="">Selecione a quadra...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Box / Locatário</label>
+          <select id="payBox">
+            <option value="">Selecione o box...</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor (R$)</label>
+            <input type="number" id="payAmount" placeholder="0,00" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Semana</label>
+            <select id="payWeek">
+              <option value="1">1ª Semana</option>
+              <option value="2">2ª Semana</option>
+              <option value="3">3ª Semana</option>
+              <option value="4">4ª Semana</option>
+              <option value="5">5ª Semana</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mês</label>
+            <select id="payMonth">
+              <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+              <option value="3">Março</option><option value="4">Abril</option>
+              <option value="5">Maio</option><option value="6">Junho</option>
+              <option value="7">Julho</option><option value="8">Agosto</option>
+              <option value="9">Setembro</option><option value="10">Outubro</option>
+              <option value="11">Novembro</option><option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ano</label>
+            <input type="number" id="payYear" value="2025">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Data de Referência</label>
+          <input type="date" id="payDate">
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <textarea id="payNotes" placeholder="Observações opcionais..."></textarea>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-camera"></i> Comprovante (Foto/PDF)</label>
+          <input type="file" id="payReceipt" accept="image/*,application/pdf" onchange="previewReceipt()">
+          <div class="receipt-preview" id="receiptPreview"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="submitPayment()">
+            <i class="fas fa-check"></i> Confirmar Pagamento
+          </button>
+          <button class="btn btn-ghost" onclick="clearPaymentForm()">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HISTÓRICO ── -->
+    <div id="page-history" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-history" style="color:var(--accent);margin-right:10px"></i>Histórico de Pagamentos</h2>
+      </div>
+      <div class="filter-row">
+        <select id="histQuadra" onchange="loadHistory()">
+          <option value="">Todas as Quadras</option>
+        </select>
+        <select id="histWeek" onchange="loadHistory()">
+          <option value="">Todas as Semanas</option>
+          <option value="1">1ª Semana</option><option value="2">2ª Semana</option>
+          <option value="3">3ª Semana</option><option value="4">4ª Semana</option>
+          <option value="5">5ª Semana</option>
+        </select>
+        <select id="histMonth" onchange="loadHistory()">
+          <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+          <option value="3">Março</option><option value="4">Abril</option>
+          <option value="5">Maio</option><option value="6">Junho</option>
+          <option value="7">Julho</option><option value="8">Agosto</option>
+          <option value="9">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <input type="number" id="histYear" value="2025" onchange="loadHistory()" style="width:90px">
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th><th>Quadra</th><th>Box</th><th>Locatário</th>
+                <th>Semana</th><th>Valor</th><th>Cobrador</th><th>Comprovante</th><th>WhatsApp</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="10" class="loading"><div class="spinner"></div>Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RELATÓRIO SEMANAL ── -->
+    <div id="page-report-weekly" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-calendar-week" style="color:var(--accent);margin-right:10px"></i>Relatório Semanal</h2>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="repMonth" onchange="loadWeeklyReport()">
+          <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+          <option value="3">Março</option><option value="4">Abril</option>
+          <option value="5">Maio</option><option value="6">Junho</option>
+          <option value="7">Julho</option><option value="8">Agosto</option>
+          <option value="9">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <input type="number" id="repYear" value="2025" onchange="loadWeeklyReport()" style="width:90px">
+      </div>
+      <div id="weeklyReportContent"></div>
+    </div>
+
+    <!-- ── RELATÓRIO POR QUADRA ── -->
+    <div id="page-report-quadra" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-th" style="color:var(--accent);margin-right:10px"></i>Relatório por Quadra</h2>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="quadra-tabs" id="quadraTabs">
+          <div class="quadra-tab active" onclick="selectQuadraReport('A',this)">Quadra A</div>
+          <div class="quadra-tab" onclick="selectQuadraReport('B',this)">Quadra B</div>
+          <div class="quadra-tab" onclick="selectQuadraReport('C',this)">Quadra C</div>
+          <div class="quadra-tab" onclick="selectQuadraReport('D',this)">Quadra D</div>
+        </div>
+        <select id="quadraRepMonth" onchange="loadQuadraReport()">
+          <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+          <option value="3">Março</option><option value="4">Abril</option>
+          <option value="5">Maio</option><option value="6">Junho</option>
+          <option value="7">Julho</option><option value="8">Agosto</option>
+          <option value="9">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <input type="number" id="quadraRepYear" value="2025" onchange="loadQuadraReport()" style="width:90px">
+      </div>
+      <div id="quadraReportContent"></div>
+    </div>
+
+    <!-- ── ADMIN USERS ── -->
+    <div id="page-admin-users" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-users-cog" style="color:var(--accent);margin-right:10px"></i>Gerenciar Usuários</h2>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" onclick="openUserModal()">
+            <i class="fas fa-plus"></i> Novo Usuário
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Email</th><th>Função</th><th>Status</th><th>Expira em</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="6" class="loading"><div class="spinner"></div>Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN BOXES ── -->
+    <div id="page-admin-boxes" class="page">
+      <div class="topbar">
+        <h2><i class="fas fa-warehouse" style="color:var(--accent);margin-right:10px"></i>Gerenciar Boxes</h2>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" onclick="openBoxModal()">
+            <i class="fas fa-plus"></i> Novo Box
+          </button>
+        </div>
+      </div>
+      <div class="quadra-tabs" id="boxQuadraTabs">
+        <div class="quadra-tab active" onclick="selectBoxQuadra(1,'A',this)">Quadra A</div>
+        <div class="quadra-tab" onclick="selectBoxQuadra(2,'B',this)">Quadra B</div>
+        <div class="quadra-tab" onclick="selectBoxQuadra(3,'C',this)">Quadra C</div>
+        <div class="quadra-tab" onclick="selectBoxQuadra(4,'D',this)">Quadra D</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nº Box</th><th>Locatário</th><th>Mensalidade</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="boxesBody">
+              <tr><td colspan="5" class="loading"><div class="spinner"></div>Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+<!-- Receipt Modal -->
+<div class="overlay" id="receiptModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>Recibo de Pagamento</h3>
+      <button class="close-btn" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="receiptContent"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+      <button class="wpp-btn" onclick="sendWhatsApp()" id="wppBtn"><i class="fab fa-whatsapp"></i> Enviar no WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="userModalTitle">Novo Usuário</h3>
+      <button class="close-btn" onclick="closeModal('userModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Nome Completo</label>
+      <input type="text" id="uName" placeholder="Nome do usuário">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="uEmail" placeholder="email@exemplo.com">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="uPassword" placeholder="Senha de acesso">
+    </div>
+    <div class="form-group">
+      <label>Função</label>
+      <select id="uRole">
+        <option value="collector">Cobrador</option>
+        <option value="admin">Administrador</option>
+      </select>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text2);margin-bottom:16px"><i class="fas fa-info-circle"></i> O acesso será válido por 30 dias a partir da criação.</p>
+    <button class="btn btn-primary btn-full" onclick="saveUser()"><i class="fas fa-save"></i> Salvar Usuário</button>
+  </div>
+</div>
+
+<!-- Renew Modal -->
+<div class="overlay" id="renewModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>Renovar Acesso</h3>
+      <button class="close-btn" onclick="closeModal('renewModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <p id="renewUserName" style="color:var(--text2);margin-bottom:16px"></p>
+    <div class="form-group">
+      <label>Dias para adicionar</label>
+      <select id="renewDays">
+        <option value="30">30 dias</option>
+        <option value="60">60 dias</option>
+        <option value="90">90 dias</option>
+        <option value="180">180 dias</option>
+        <option value="365">365 dias</option>
+      </select>
+    </div>
+    <button class="btn btn-success btn-full" onclick="doRenew()"><i class="fas fa-redo"></i> Renovar Acesso</button>
+  </div>
+</div>
+
+<!-- Box Modal -->
+<div class="overlay" id="boxModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3 id="boxModalTitle">Novo Box</h3>
+      <button class="close-btn" onclick="closeModal('boxModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="bId">
+    <div class="form-group">
+      <label>Quadra</label>
+      <select id="bQuadra"></select>
+    </div>
+    <div class="form-group">
+      <label>Número do Box</label>
+      <input type="text" id="bNumber" placeholder="01">
+    </div>
+    <div class="form-group">
+      <label>Nome do Locatário</label>
+      <input type="text" id="bTenant" placeholder="Nome do locatário">
+    </div>
+    <div class="form-group">
+      <label>Mensalidade (R$)</label>
+      <input type="number" id="bFee" placeholder="150.00" step="0.01">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveBox()"><i class="fas fa-save"></i> Salvar Box</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i id="toastIcon" class="fas fa-check-circle"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const API = '';  // same origin
+let TOKEN = localStorage.getItem('sc_token');
+let CURRENT_USER = JSON.parse(localStorage.getItem('sc_user') || 'null');
+let CURRENT_RECEIPT_ID = null;
+let RENEW_USER_ID = null;
+let CURRENT_BOX_QUADRA = 1;
+let SELECTED_QUADRA_REPORT = 'A';
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function fmtMoney(v){return'R$ '+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});}
+function fmtDate(d){if(!d)return'-';const dt=new Date(d);return dt.toLocaleDateString('pt-BR');}
+function fmtDateTime(d){if(!d)return'-';const dt=new Date(d);return dt.toLocaleString('pt-BR');}
+const weekName=w=>`${w}ª Semana`;
+
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const i=document.getElementById('toastIcon');
+  const m=document.getElementById('toastMsg');
+  t.className='toast '+type;
+  i.className=type==='success'?'fas fa-check-circle':type==='error'?'fas fa-exclamation-circle':'fas fa-info-circle';
+  m.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json',...(TOKEN?{Authorization:`Bearer ${TOKEN}`}:{})};
+  if(opts.body instanceof FormData)delete headers['Content-Type'];
+  const r=await fetch(API+path,{headers,...opts});
+  const data=await r.json();
+  if(!r.ok){
+    if(data.expired){showExpired();throw new Error(data.error);}
+    throw new Error(data.error||'Erro desconhecido');
+  }
+  return data;
+}
+
+function showExpired(){document.getElementById('expiredScreen').style.display='flex';}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+async function doLogin(){
+  const btn=document.getElementById('loginBtn');
+  const err=document.getElementById('loginError');
+  btn.innerHTML='<div class="spinner" style="width:16px;height:16px;margin:0"></div> Entrando...';
+  btn.disabled=true;
+  err.style.display='none';
+  try{
+    const d=await api('/api/login',{method:'POST',body:JSON.stringify({
+      email:document.getElementById('loginEmail').value,
+      password:document.getElementById('loginPassword').value
+    })});
+    TOKEN=d.token;
+    CURRENT_USER=d.user;
+    localStorage.setItem('sc_token',TOKEN);
+    localStorage.setItem('sc_user',JSON.stringify(CURRENT_USER));
+    initApp();
+  }catch(e){
+    err.textContent=e.message;
+    err.style.display='block';
+  }finally{
+    btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Entrar';
+    btn.disabled=false;
+  }
+}
+document.getElementById('loginPassword').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
+
+function doLogout(){
+  TOKEN=null;CURRENT_USER=null;
+  localStorage.removeItem('sc_token');localStorage.removeItem('sc_user');
+  document.getElementById('expiredScreen').style.display='none';
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function initApp(){
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+
+  // User UI
+  const u=CURRENT_USER;
+  document.getElementById('userName').textContent=u.name;
+  document.getElementById('userRole').textContent=u.role==='admin'?'Administrador':'Cobrador';
+  document.getElementById('userAvatar').textContent=u.name[0].toUpperCase();
+
+  // Admin sections
+  if(u.role==='admin'){
+    document.querySelectorAll('.admin-only').forEach(el=>el.style.display='block');
+  }
+
+  // Set defaults
+  const now=new Date();
+  document.getElementById('payMonth').value=now.getMonth()+1;
+  document.getElementById('payYear').value=now.getFullYear();
+  document.getElementById('payDate').value=now.toISOString().split('T')[0];
+  document.getElementById('histMonth').value=now.getMonth()+1;
+  document.getElementById('histYear').value=now.getFullYear();
+  document.getElementById('repMonth').value=now.getMonth()+1;
+  document.getElementById('repYear').value=now.getFullYear();
+  document.getElementById('quadraRepMonth').value=now.getMonth()+1;
+  document.getElementById('quadraRepYear').value=now.getFullYear();
+
+  await loadQuadras();
+  showPage('dashboard');
+}
+
+async function loadQuadras(){
+  try{
+    const q=await api('/api/quadras');
+    ['payQuadra','histQuadra'].forEach(id=>{
+      const sel=document.getElementById(id);
+      if(id==='histQuadra'){sel.innerHTML='<option value="">Todas as Quadras</option>';}
+      else{sel.innerHTML='<option value="">Selecione a quadra...</option>';}
+      q.forEach(qt=>sel.innerHTML+=`<option value="${qt.id}">${qt.name}</option>`);
+    });
+    const bSel=document.getElementById('bQuadra');
+    bSel.innerHTML='';
+    q.forEach(qt=>bSel.innerHTML+=`<option value="${qt.id}">${qt.name}</option>`);
+  }catch(e){console.error(e);}
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')?.includes(name))n.classList.add('active');
+  });
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+
+  if(name==='dashboard')loadDashboard();
+  if(name==='history')loadHistory();
+  if(name==='report-weekly')loadWeeklyReport();
+  if(name==='report-quadra')loadQuadraReport();
+  if(name==='admin-users')loadUsers();
+  if(name==='admin-boxes')loadBoxesAdmin();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+async function loadDashboard(){
+  try{
+    const d=await api('/api/dashboard');
+    document.getElementById('dashMonth').textContent=`${MONTHS[d.month-1]} ${d.year}`;
+    const pending=d.totalBoxes-d.paidThisMonth;
+    document.getElementById('statsGrid').innerHTML=`
+      <div class="stat-card accent">
+        <div class="label">Total Boxes</div>
+        <div class="value">${d.totalBoxes}</div>
+        <div class="sub">Boxes ativos</div>
+      </div>
+      <div class="stat-card green">
+        <div class="label">Pagos no Mês</div>
+        <div class="value">${d.paidThisMonth}</div>
+        <div class="sub">Pagamentos registrados</div>
+      </div>
+      <div class="stat-card red">
+        <div class="label">Pendentes</div>
+        <div class="value">${pending}</div>
+        <div class="sub">Ainda não pagaram</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="label">Arrecadado</div>
+        <div class="value" style="font-size:1.6rem">${fmtMoney(d.totalMonth)}</div>
+        <div class="sub">Total do mês</div>
+      </div>
+    `;
+
+    // Week bars
+    let wHtml='';
+    for(let w=1;w<=5;w++){
+      const wd=d.weekPayments.find(x=>x.week_number==w)||{count:0,total:0};
+      const pct=d.totalMonth>0?(wd.total/d.totalMonth*100):0;
+      wHtml+=`<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px">
+          <span>${weekName(w)}</span><span>${fmtMoney(wd.total)}</span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:4px;transition:width .6s"></div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text2);margin-top:2px">${wd.count} pagamentos</div>
+      </div>`;
+    }
+    document.getElementById('weekChart').innerHTML=wHtml||'<p style="color:var(--text2)">Sem dados</p>';
+
+    // Quadra bars
+    let qHtml='';
+    const maxQ=Math.max(...d.byQuadra.map(q=>q.total||0),1);
+    d.byQuadra.forEach(q=>{
+      const pct=(q.total||0)/maxQ*100;
+      qHtml+=`<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px">
+          <span><strong style="color:var(--accent)">${q.letter}</strong> ${q.name}</span>
+          <span>${fmtMoney(q.total)}</span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),#f97316);border-radius:4px;transition:width .6s"></div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text2);margin-top:2px">${q.payments||0} pagamentos</div>
+      </div>`;
+    });
+    document.getElementById('quadraChart').innerHTML=qHtml||'<p style="color:var(--text2)">Sem dados</p>';
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── PAYMENTS ────────────────────────────────────────────────────────────────
+async function loadBoxesForPayment(){
+  const qid=document.getElementById('payQuadra').value;
+  const sel=document.getElementById('payBox');
+  sel.innerHTML='<option value="">Carregando...</option>';
+  if(!qid){sel.innerHTML='<option value="">Selecione o box...</option>';return;}
+  try{
+    const boxes=await api(`/api/quadras/${qid}/boxes`);
+    sel.innerHTML='<option value="">Selecione o box...</option>';
+    boxes.forEach(b=>sel.innerHTML+=`<option value="${b.id}" data-fee="${b.monthly_fee}">${b.number} - ${b.tenant_name||'Sem locatário'}</option>`);
+    sel.onchange=()=>{
+      const opt=sel.options[sel.selectedIndex];
+      const fee=opt?.dataset.fee;
+      if(fee)document.getElementById('payAmount').value=fee;
+    };
+  }catch(e){toast(e.message,'error');}
+}
+
+function previewReceipt(){
+  const f=document.getElementById('payReceipt').files[0];
+  const p=document.getElementById('receiptPreview');
+  if(f&&f.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=e=>p.innerHTML=`<img src="${e.target.result}" style="max-height:160px">`;
+    r.readAsDataURL(f);
+  }else if(f){
+    p.innerHTML=`<span style="color:var(--accent3)"><i class="fas fa-file-pdf"></i> ${f.name}</span>`;
+  }else{p.innerHTML='';}
+}
+
+async function submitPayment(){
+  const box=document.getElementById('payBox').value;
+  const amount=document.getElementById('payAmount').value;
+  const week=document.getElementById('payWeek').value;
+  const month=document.getElementById('payMonth').value;
+  const year=document.getElementById('payYear').value;
+  const date=document.getElementById('payDate').value;
+  if(!box||!amount||!week||!month||!year||!date){toast('Preencha todos os campos obrigatórios','error');return;}
+  const fd=new FormData();
+  fd.append('box_id',box);fd.append('amount',amount);fd.append('week_number',week);
+  fd.append('month',month);fd.append('year',year);fd.append('reference_date',date);
+  fd.append('notes',document.getElementById('payNotes').value);
+  const rf=document.getElementById('payReceipt').files[0];
+  if(rf)fd.append('receipt',rf);
+  try{
+    const r=await api('/api/payments',{method:'POST',body:fd});
+    toast('Pagamento registrado com sucesso!','success');
+    clearPaymentForm();
+    // Show receipt
+    showReceipt(r.id);
+  }catch(e){toast(e.message,'error');}
+}
+
+function clearPaymentForm(){
+  document.getElementById('payQuadra').value='';
+  document.getElementById('payBox').innerHTML='<option value="">Selecione o box...</option>';
+  document.getElementById('payAmount').value='';
+  document.getElementById('payNotes').value='';
+  document.getElementById('payReceipt').value='';
+  document.getElementById('receiptPreview').innerHTML='';
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+async function loadHistory(){
+  const qid=document.getElementById('histQuadra').value;
+  const week=document.getElementById('histWeek').value;
+  const month=document.getElementById('histMonth').value;
+  const year=document.getElementById('histYear').value;
+  const tbody=document.getElementById('historyBody');
+  tbody.innerHTML='<tr><td colspan="10"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr>';
+  try{
+    let qs=`month=${month}&year=${year}`;
+    if(qid)qs+=`&quadra_id=${qid}`;
+    if(week)qs+=`&week=${week}`;
+    const payments=await api(`/api/payments?${qs}`);
+    if(!payments.length){tbody.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--text2);padding:32px">Nenhum pagamento encontrado</td></tr>';return;}
+    tbody.innerHTML=payments.map(p=>`
+      <tr>
+        <td>${fmtDate(p.created_at)}</td>
+        <td><span class="badge badge-yellow">Quadra ${p.quadra_letter}</span></td>
+        <td><strong>${p.box_number}</strong></td>
+        <td>${p.tenant_name||'-'}</td>
+        <td>${weekName(p.week_number)}</td>
+        <td style="color:var(--accent3);font-weight:600">${fmtMoney(p.amount)}</td>
+        <td>${p.collector_name}</td>
+        <td>${p.receipt_file?`<a href="/uploads/receipts/${p.receipt_file}" target="_blank" class="btn btn-ghost btn-xs"><i class="fas fa-file"></i> Ver</a>`:'<span style="color:var(--text3)">-</span>'}</td>
+        <td>
+          <button class="wpp-btn ${p.whatsapp_sent?'sent':''}" onclick="markWpp(${p.id},this)" ${p.whatsapp_sent?'disabled':''}>
+            <i class="fab fa-whatsapp"></i> ${p.whatsapp_sent?'Enviado':'Enviar'}
+          </button>
+        </td>
+        <td>
+          <button class="btn btn-ghost btn-xs" onclick="showReceipt(${p.id})" title="Ver recibo"><i class="fas fa-receipt"></i></button>
+          ${CURRENT_USER?.role==='admin'?`<button class="btn btn-danger btn-xs" onclick="deletePayment(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>`:''}
+        </td>
+      </tr>
+    `).join('');
+  }catch(e){toast(e.message,'error');}
+}
+
+async function markWpp(id,btn){
+  try{
+    await api(`/api/payments/${id}/whatsapp`,{method:'PATCH'});
+    btn.classList.add('sent');btn.disabled=true;btn.innerHTML='<i class="fab fa-whatsapp"></i> Enviado';
+    toast('Marcado como enviado no WhatsApp','success');
+  }catch(e){toast(e.message,'error');}
+}
+
+async function deletePayment(id){
+  if(!confirm('Excluir este pagamento?'))return;
+  try{
+    await api(`/api/payments/${id}`,{method:'DELETE'});
+    toast('Pagamento excluído','success');
+    loadHistory();
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── RECEIPT ─────────────────────────────────────────────────────────────────
+async function showReceipt(id){
+  CURRENT_RECEIPT_ID=id;
+  try{
+    const p=await api(`/api/reports/receipt/${id}`);
+    const now=new Date();
+    document.getElementById('receiptContent').innerHTML=`
+      <div class="receipt" id="printReceipt">
+        <div class="receipt-header">
+          <h2>🏪 STREETCONTROL</h2>
+          <div style="font-size:1rem;font-weight:700">Sistema de Cobrança de Boxes</div>
+          <div class="sub">Recibo de Pagamento Nº ${String(p.id).padStart(5,'0')}</div>
+        </div>
+        <div class="receipt-row"><span>Quadra</span><span><strong>${p.quadra_name}</strong></span></div>
+        <div class="receipt-row"><span>Box Nº</span><span>${p.box_number}</span></div>
+        <div class="receipt-row"><span>Locatário</span><span>${p.tenant_name||'-'}</span></div>
+        <div class="receipt-row"><span>Semana</span><span>${weekName(p.week_number)}</span></div>
+        <div class="receipt-row"><span>Referência</span><span>${MONTHS[(p.month||1)-1]} ${p.year}</span></div>
+        <div class="receipt-row"><span>Data Pag.</span><span>${fmtDate(p.reference_date)}</span></div>
+        <div class="receipt-row"><span>Cobrador</span><span>${p.collector_name}</span></div>
+        ${p.notes?`<div class="receipt-row"><span>Obs.</span><span>${p.notes}</span></div>`:''}
+        <div class="receipt-row total"><span>TOTAL PAGO</span><span>${fmtMoney(p.amount)}</span></div>
+        <div class="receipt-sig">
+          <div style="margin:24px 0 4px">___________________________</div>
+          <div>Assinatura do Cobrador</div>
+          <div style="margin-top:16px;font-size:0.7rem">Emitido em ${fmtDateTime(now)}</div>
+        </div>
+        <div class="receipt-footer">StreetControl — Sistema de Cobrança de Boxes<br>streetcontrol.streetonline.com.br</div>
+      </div>
+    `;
+    const wppBtn=document.getElementById('wppBtn');
+    wppBtn.className=p.whatsapp_sent?'wpp-btn sent':'wpp-btn';
+    wppBtn.innerHTML=p.whatsapp_sent?'<i class="fab fa-whatsapp"></i> Já Enviado':'<i class="fab fa-whatsapp"></i> Enviar no WhatsApp';
+    wppBtn.disabled=p.whatsapp_sent;
+    openModal('receiptModal');
+  }catch(e){toast(e.message,'error');}
+}
+
+async function sendWhatsApp(){
+  if(!CURRENT_RECEIPT_ID)return;
+  try{
+    const p=await api(`/api/reports/receipt/${CURRENT_RECEIPT_ID}`);
+    const msg=`✅ *RECIBO DE PAGAMENTO*\n\n🏪 *StreetControl*\n━━━━━━━━━━━━━━━━\n📍 *Quadra:* ${p.quadra_name}\n📦 *Box:* ${p.box_number}\n👤 *Locatário:* ${p.tenant_name||'-'}\n📅 *Semana:* ${weekName(p.week_number)}\n🗓 *Ref:* ${MONTHS[(p.month||1)-1]} ${p.year}\n💰 *Valor:* ${fmtMoney(p.amount)}\n━━━━━━━━━━━━━━━━\n✅ Pagamento confirmado\nRecibo Nº ${String(p.id).padStart(5,'0')}`;
+    const url=`https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url,'_blank');
+    await api(`/api/payments/${CURRENT_RECEIPT_ID}/whatsapp`,{method:'PATCH'});
+    document.getElementById('wppBtn').className='wpp-btn sent';
+    document.getElementById('wppBtn').innerHTML='<i class="fab fa-whatsapp"></i> Enviado';
+    document.getElementById('wppBtn').disabled=true;
+    toast('Abrindo WhatsApp...','success');
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── WEEKLY REPORT ───────────────────────────────────────────────────────────
+async function loadWeeklyReport(){
+  const month=document.getElementById('repMonth').value;
+  const year=document.getElementById('repYear').value;
+  const el=document.getElementById('weeklyReportContent');
+  el.innerHTML='<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try{
+    const d=await api(`/api/reports/weekly?month=${month}&year=${year}`);
+    let html=`<div class="weekly-grid">`;
+    for(let w=1;w<=5;w++){
+      const rows=d.weekly.filter(x=>x.week_number==w);
+      const total=rows.reduce((a,r)=>a+(r.total_amount||0),0);
+      const count=rows.reduce((a,r)=>a+(r.payment_count||0),0);
+      html+=`<div class="week-col">
+        <div class="week-col-header">${weekName(w)}</div>
+        <div class="week-col-body">
+          <div class="week-stat"><div class="num" style="color:var(--accent3)">${fmtMoney(total)}</div><div class="lbl">Total</div></div>
+          <div class="week-stat"><div class="num">${count}</div><div class="lbl">Pagamentos</div></div>
+          <hr style="border-color:var(--border);margin:8px 0">
+          ${['A','B','C','D'].map(l=>{
+            const r=rows.find(x=>x.letter===l);
+            return`<div class="quadra-row"><span><strong>Quadra ${l}</strong></span><span style="color:var(--accent)">${r?fmtMoney(r.total_amount):'R$ 0,00'}</span></div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+    html+=`<div class="card"><div class="card-body" style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Arrecadado</div>
+      <div style="font-family:'Barlow Condensed';font-size:2.2rem;font-weight:800;color:var(--accent3)">${fmtMoney(d.summary?.grand_total)}</div></div>
+      <div><div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total de Pagamentos</div>
+      <div style="font-family:'Barlow Condensed';font-size:2.2rem;font-weight:800;color:var(--accent)">${d.summary?.total_payments||0}</div></div>
+    </div></div>`;
+    el.innerHTML=html;
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── QUADRA REPORT ───────────────────────────────────────────────────────────
+function selectQuadraReport(letter,el){
+  SELECTED_QUADRA_REPORT=letter;
+  document.querySelectorAll('.quadra-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  loadQuadraReport();
+}
+
+async function loadQuadraReport(){
+  const month=document.getElementById('quadraRepMonth').value;
+  const year=document.getElementById('quadraRepYear').value;
+  const el=document.getElementById('quadraReportContent');
+  el.innerHTML='<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  try{
+    const d=await api(`/api/reports/quadra/${SELECTED_QUADRA_REPORT}?month=${month}&year=${year}`);
+    const total=d.payments.reduce((a,p)=>a+p.amount,0);
+    let html=`<div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <h3>Quadra ${SELECTED_QUADRA_REPORT} — ${MONTHS[month-1]} ${year}</h3>
+        <div style="color:var(--accent3);font-weight:700">${fmtMoney(total)}</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Semana</th><th>Box</th><th>Locatário</th><th>Data Ref.</th><th>Valor</th><th>Cobrador</th><th>Obs.</th><th>Recibo</th></tr></thead>
+        <tbody>`;
+    if(!d.payments.length){
+      html+=`<tr><td colspan="8" style="text-align:center;color:var(--text2);padding:32px">Nenhum pagamento neste período</td></tr>`;
+    }else{
+      d.payments.forEach(p=>{
+        html+=`<tr>
+          <td>${weekName(p.week_number)}</td>
+          <td><strong>${p.box_number}</strong></td>
+          <td>${p.tenant_name||'-'}</td>
+          <td>${fmtDate(p.reference_date)}</td>
+          <td style="color:var(--accent3);font-weight:600">${fmtMoney(p.amount)}</td>
+          <td>${p.collector_name}</td>
+          <td>${p.notes||'-'}</td>
+          <td><button class="btn btn-ghost btn-xs" onclick="showReceipt(${p.id})"><i class="fas fa-receipt"></i></button></td>
+        </tr>`;
+      });
+    }
+    html+=`</tbody></table></div></div>`;
+
+    // Box summary
+    html+=`<div class="card"><div class="card-header"><h3>Resumo por Box</h3></div><div class="table-wrap"><table>
+      <thead><tr><th>Box</th><th>Locatário</th><th>Mensalidade</th><th>Qtd. Pagamentos</th><th>Total Pago</th><th>Status</th></tr></thead>
+      <tbody>`;
+    d.boxes.forEach(b=>{
+      const bPay=d.payments.filter(p=>p.box_id===b.id||p.box_number===b.number);
+      const bTotal=bPay.reduce((a,p)=>a+p.amount,0);
+      const paid=bPay.length>0;
+      html+=`<tr>
+        <td><strong>${b.number}</strong></td>
+        <td>${b.tenant_name||'-'}</td>
+        <td>${fmtMoney(b.monthly_fee)}</td>
+        <td>${bPay.length}</td>
+        <td style="${paid?'color:var(--accent3)':''}">${fmtMoney(bTotal)}</td>
+        <td><span class="badge ${paid?'badge-green':'badge-red'}">${paid?'Pago':'Pendente'}</span></td>
+      </tr>`;
+    });
+    html+=`</tbody></table></div></div>`;
+    el.innerHTML=html;
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── ADMIN USERS ─────────────────────────────────────────────────────────────
+async function loadUsers(){
+  const tbody=document.getElementById('usersBody');
+  tbody.innerHTML='<tr><td colspan="6"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr>';
+  try{
+    const users=await api('/api/admin/users');
+    tbody.innerHTML=users.map(u=>{
+      const exp=new Date(u.expires_at);
+      const expired=exp<new Date();
+      const daysLeft=Math.ceil((exp-new Date())/(1000*60*60*24));
+      return`<tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-yellow':'badge-blue'}">${u.role==='admin'?'Admin':'Cobrador'}</span></td>
+        <td><span class="badge ${u.active?'badge-green':'badge-red'}">${u.active?'Ativo':'Bloqueado'}</span></td>
+        <td>
+          <span style="color:${expired?'var(--accent2)':daysLeft<=7?'#f59e0b':'var(--accent3)'}">
+            ${expired?'EXPIRADO':`${daysLeft}d restantes`}
+          </span>
+        </td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-xs" onclick="toggleUser(${u.id},${u.active})">${u.active?'Bloquear':'Desbloquear'}</button>
+          <button class="btn btn-success btn-xs" onclick="openRenewModal(${u.id},'${u.name}')"><i class="fas fa-redo"></i> Renovar</button>
+          ${u.email!=='admin@streetonline.com.br'?`<button class="btn btn-danger btn-xs" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>`:''}
+        </td>
+      </tr>`;
+    }).join('');
+  }catch(e){toast(e.message,'error');}
+}
+
+function openUserModal(){
+  document.getElementById('uName').value='';
+  document.getElementById('uEmail').value='';
+  document.getElementById('uPassword').value='';
+  document.getElementById('uRole').value='collector';
+  document.getElementById('userModalTitle').textContent='Novo Usuário';
+  openModal('userModal');
+}
+
+async function saveUser(){
+  const name=document.getElementById('uName').value;
+  const email=document.getElementById('uEmail').value;
+  const password=document.getElementById('uPassword').value;
+  const role=document.getElementById('uRole').value;
+  if(!name||!email||!password){toast('Preencha todos os campos','error');return;}
+  try{
+    await api('/api/admin/users',{method:'POST',body:JSON.stringify({name,email,password,role})});
+    toast('Usuário criado com sucesso!','success');
+    closeModal('userModal');
+    loadUsers();
+  }catch(e){toast(e.message,'error');}
+}
+
+async function toggleUser(id,active){
+  try{
+    await api(`/api/admin/users/${id}`,{method:'PATCH',body:JSON.stringify({active:!active})});
+    toast(`Usuário ${active?'bloqueado':'desbloqueado'}!`,'success');
+    loadUsers();
+  }catch(e){toast(e.message,'error');}
+}
+
+function openRenewModal(id,name){
+  RENEW_USER_ID=id;
+  document.getElementById('renewUserName').textContent=`Renovar acesso de: ${name}`;
+  openModal('renewModal');
+}
+
+async function doRenew(){
+  const days=document.getElementById('renewDays').value;
+  try{
+    await api(`/api/admin/users/${RENEW_USER_ID}`,{method:'PATCH',body:JSON.stringify({days_to_add:parseInt(days),active:true})});
+    toast(`Acesso renovado por ${days} dias!`,'success');
+    closeModal('renewModal');
+    loadUsers();
+  }catch(e){toast(e.message,'error');}
+}
+
+async function deleteUser(id){
+  if(!confirm('Excluir este usuário?'))return;
+  try{
+    await api(`/api/admin/users/${id}`,{method:'DELETE'});
+    toast('Usuário removido','success');
+    loadUsers();
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── ADMIN BOXES ─────────────────────────────────────────────────────────────
+async function loadBoxesAdmin(){
+  try{
+    const boxes=await api(`/api/quadras/${CURRENT_BOX_QUADRA}/boxes`);
+    const tbody=document.getElementById('boxesBody');
+    tbody.innerHTML=boxes.map(b=>`<tr>
+      <td><strong>${b.number}</strong></td>
+      <td>${b.tenant_name||'-'}</td>
+      <td>${fmtMoney(b.monthly_fee)}</td>
+      <td><span class="badge ${b.active?'badge-green':'badge-red'}">${b.active?'Ativo':'Inativo'}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="openBoxModal(${JSON.stringify(b).replace(/"/g,'&quot;')})"><i class="fas fa-edit"></i> Editar</button>
+      </td>
+    </tr>`).join('');
+  }catch(e){toast(e.message,'error');}
+}
+
+function selectBoxQuadra(id,letter,el){
+  CURRENT_BOX_QUADRA=id;
+  document.querySelectorAll('#boxQuadraTabs .quadra-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  loadBoxesAdmin();
+}
+
+function openBoxModal(box){
+  if(box){
+    document.getElementById('boxModalTitle').textContent='Editar Box';
+    document.getElementById('bId').value=box.id;
+    document.getElementById('bQuadra').value=box.quadra_id;
+    document.getElementById('bNumber').value=box.number;
+    document.getElementById('bTenant').value=box.tenant_name||'';
+    document.getElementById('bFee').value=box.monthly_fee||'';
+  }else{
+    document.getElementById('boxModalTitle').textContent='Novo Box';
+    document.getElementById('bId').value='';
+    document.getElementById('bNumber').value='';
+    document.getElementById('bTenant').value='';
+    document.getElementById('bFee').value='';
+  }
+  openModal('boxModal');
+}
+
+async function saveBox(){
+  const id=document.getElementById('bId').value;
+  const data={
+    quadra_id:document.getElementById('bQuadra').value,
+    number:document.getElementById('bNumber').value,
+    tenant_name:document.getElementById('bTenant').value,
+    monthly_fee:document.getElementById('bFee').value,
+    active:1
+  };
+  try{
+    if(id){
+      await api(`/api/boxes/${id}`,{method:'PATCH',body:JSON.stringify(data)});
+      toast('Box atualizado!','success');
+    }else{
+      await api('/api/boxes',{method:'POST',body:JSON.stringify(data)});
+      toast('Box criado!','success');
+    }
+    closeModal('boxModal');
+    loadBoxesAdmin();
+  }catch(e){toast(e.message,'error');}
+}
+
+// ─── START ────────────────────────────────────────────────────────────────────
+window.onload=()=>{
+  if(TOKEN&&CURRENT_USER){
+    // Validate token
+    api('/api/me').then(u=>{
+      CURRENT_USER=u;
+      localStorage.setItem('sc_user',JSON.stringify(u));
+      initApp();
+    }).catch(()=>{
+      localStorage.removeItem('sc_token');
+      localStorage.removeItem('sc_user');
+    });
+  }
+  // Close modal on overlay click
+  document.querySelectorAll('.overlay').forEach(o=>{
+    o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+  });
+};
+</script>
+</body>
+</html>
